@@ -15,6 +15,15 @@
 @media(max-width:760px){.usage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.usage-metric dd{font-size:24px}}
 
 .media-search-panel{border-top:3px solid var(--accent);margin-bottom:22px}.media-search-panel h2{margin-bottom:5px}.media-search-panel .media-search-fields{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;margin:18px 0 12px}.media-search-panel select{width:100%;min-height:48px;border:1px solid #bac8b7;background:var(--white);color:var(--ink);padding:10px}.media-search-panel input{min-height:48px}.media-search-panel .primary{width:100%;min-height:48px}.media-search-panel #mediaSearchStatus{margin:12px 0 0;overflow-wrap:anywhere}.media-search-panel label{font-size:13px}.media-search-panel input,.media-search-panel select{margin-top:7px}.media-search-panel .source-note{margin:4px 0 0;color:var(--muted);font-size:12px}@media(max-width:480px){.media-search-panel .media-search-fields{grid-template-columns:1fr}.media-search-panel{padding:20px}}
+.channel.hidden{opacity:1}
+.channel.hidden .channel-title{color:var(--muted)}
+.channel-number{font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ .channel:not(.batch-row){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .channel-meta{overflow-wrap:anywhere}
+ .channel-actions{max-width:none;justify-content:flex-start;gap:6px}
+ .channel-actions button{min-height:44px;min-width:44px}
+}
 </style></head>
 <body><main class="shell">
 <header class="masthead"><div class="brand"><span class="tv" aria-hidden="true"></span><div><strong>家看电视</strong><div class="eyebrow">FAMILY TV / 遥控台</div></div></div><span id="connection" class="connection">连接中</span></header>
@@ -194,8 +203,8 @@ function reviewText(c){
  return status==='running'?'正在后台复验，不切换画面':status==='unsupported'?'暂不支持静默验证，等待维护端补充可验证线路':status==='failed'?'本条线路验证失败，频道继续隐藏'+next:status==='deferred'?'验证暂缓，等待下次息屏空闲'+next:status==='waiting'?'已排队，等待电视息屏空闲验证'+next:'候选频道尚未验证，可申请后台验证';
 }
 function filteredChannels(){
- const query=$('search').value.trim().toLowerCase(),favorites=$('showFavorites').checked;
- return list.filter(c=>(!favorites||c.liked)&&(candidatesOnly?c.verificationRequired:($('showHidden').checked||!c.hidden||(favorites&&c.autoHidden&&!c.manualHidden)))&&(c.number+' '+c.title+' '+c.group).toLowerCase().includes(query));
+ const query=$('search').value.trim().toLowerCase(),favorites=$('showFavorites').checked,showHidden=$('showHidden').checked;
+ return list.filter(c=>(!favorites||c.liked)&&(candidatesOnly?c.verificationRequired:(showHidden||!c.hidden||(favorites&&c.autoHidden&&!c.manualHidden)))&&(!query||(c.number+' '+c.title+' '+c.group).toLowerCase().includes(query)));
 }
 function renderChannels(){
  for(const id of ['copyDiagnostics','downloadDiagnostics'])$(id).disabled=busy||!$('diagnosticsText').value;
@@ -203,19 +212,33 @@ function renderChannels(){
  if(!channelsLoaded){$('more').hidden=true;$('bulk').hidden=true;if(!$('channels').querySelector('.empty')||$('channels').children.length!==1){$('channels').replaceChildren();const p=document.createElement('p');p.className='empty';p.textContent='频道列表默认不加载，点击下方按钮后读取。';$('channels').append(p)}return}
  const query=$('search').value.trim().toLowerCase();
  const filtered=filteredChannels();
- $('channels').replaceChildren();
+ const rows=document.createDocumentFragment(),firstByGroup=new Map(),groups=new Map(),offsets=new Map();
+ if(!batchMode){
+  for(const channel of list)if(!firstByGroup.has(channel.group))firstByGroup.set(channel.group,channel);
+  for(const channel of filtered){
+   if(!groups.has(channel.group))groups.set(channel.group,[]);
+   groups.get(channel.group).push(channel);
+  }
+ }
  for(const c of filtered.slice(0,limit)){
-  const row=document.createElement('div');row.className='channel'+(c.hidden?' hidden':'');
+  const row=document.createElement('div');row.className='channel'+(c.hidden?' hidden':'');row.dataset.key=c.key;
   const info=document.createElement('div'),title=document.createElement('div'),meta=document.createElement('div');
   title.className='channel-title';const number=document.createElement('span');number.className='channel-number';number.textContent=c.number>0?c.number:'—';title.append(number,document.createTextNode(c.title));meta.className='channel-meta';
   const status=(c.liked&&c.autoHidden&&!c.manualHidden?'暂不可用，收藏已保留；':'')+reviewText(c);
   meta.textContent=c.group+' · '+c.lines+' 条线路 · 按列表顺序编号'+(status?' · '+status:'');const routeTag=document.createElement('span');routeTag.className='route-tag '+(c.proxyRoute||'auto');routeTag.textContent=routeShort(c.proxyRoute,c.proxyDefaultRoute);meta.append(' · ',routeTag);info.append(title,meta);
+  if(batchMode){
+   const box=document.createElement('input');box.type='checkbox';box.className='batch-box';box.checked=batchSelected.has(c.key);box.setAttribute('aria-label','选择 '+c.title);
+   const toggle=()=>{box.checked?batchSelected.add(c.key):batchSelected.delete(c.key);updateBatchBar()};
+   row.classList.add('batch-row');box.onchange=toggle;
+   row.onclick=e=>{if(e.target!==box)box.click()};
+   row.append(box,info);rows.append(row);continue;
+  }
   const actions=document.createElement('div');actions.className='channel-actions';
   const play=button('播放',async()=>{state=await api('play',{key:c.key});renderState();notice('已在电视播放 '+c.title)});play.disabled=busy||c.hidden;
   const like=button(c.liked?'★':'☆',async()=>{list=await api('channel',{key:c.key,liked:!c.liked});renderChannels()},c.liked?'liked':'');like.setAttribute('aria-label',(c.liked?'取消收藏 ':'收藏 ')+c.title);
   const hiddenSetting=c.verificationRequired?Boolean(c.manualHidden):Boolean(c.hidden);
   const hide=button(hiddenSetting?'恢复显示':'隐藏',async()=>{list=await api('channel',{key:c.key,hidden:!hiddenSetting});await load(false)});
-  actions.append(play,like,hide);
+  like.dataset.action='favorite';hide.dataset.action='visibility';actions.append(play,like,hide);
   if(c.lineOrder?.length){const lines=button('线路',()=>openLineEditor(c));lines.setAttribute('aria-label','管理线路 '+c.title);actions.append(lines)}
   if(c.autoHidden){
    const unsupported=c.reviewSupported===false;
@@ -224,32 +247,48 @@ function renderChannels(){
    const trial=button('现在试播',async()=>{if(!confirm('在电视上试播「'+c.title+'」？会中断当前播放并出声，稳定播放 15 秒后恢复频道。'))return;state=await api('review-now',{key:c.key,confirmed:true});await load(false);notice('电视正在试播，稳定播放后自动恢复频道')});
    trial.disabled=busy||c.manualHidden||c.lines===0;actions.append(trial);
   }
-  const first=list.find(x=>x.group===c.group);
+  const first=firstByGroup.get(c.group),group=groups.get(c.group),position=offsets.get(c.group)||0;
+  offsets.set(c.group,position+1);
   const top=button('置顶',async()=>{const keys=list.map(x=>x.key).filter(k=>k!==c.key);keys.splice(keys.indexOf(first.key),0,c.key);list=await api('order',keys);renderChannels();notice(c.title+' 已置顶到本组，编号已更新')});
   top.setAttribute('aria-label','置顶 '+c.title);top.disabled=busy||first===c;actions.append(top);
   for(const direction of [-1,1]){
    // Moves relative to the neighbouring visible result, so sorting also works while searching.
-   const group=filtered.filter(x=>x.group===c.group),neighbour=group[group.indexOf(c)+direction];
+   const neighbour=group[position+direction];
    const move=button(direction<0?'↑':'↓',async()=>{const keys=list.map(x=>x.key),index=keys.indexOf(c.key),target=keys.indexOf(neighbour.key);keys.splice(index,1);keys.splice(target,0,c.key);list=await api('order',keys);renderChannels()});
    move.setAttribute('aria-label',(direction<0?'上移 ':'下移 ')+c.title);move.disabled=busy||!neighbour||Boolean(c.lowPriority)!==Boolean(neighbour.lowPriority);actions.append(move);
   }
-  if(batchMode){
-   // 批量模式只留勾选框：手机上整行可点，避免误触播放/隐藏
-   const box=document.createElement('input');box.type='checkbox';box.className='batch-box';box.checked=batchSelected.has(c.key);box.setAttribute('aria-label','选择 '+c.title);
-   const toggle=()=>{box.checked?batchSelected.add(c.key):batchSelected.delete(c.key);updateBatchBar()};
-   box.onchange=toggle;row.classList.add('batch-row');row.onclick=e=>{if(e.target!==box)box.checked=!box.checked;toggle()};
-   row.append(box,info);
-  }else{row.append(info,actions)}
-  $('channels').append(row);
+  row.append(info,actions);rows.append(row);
  }
- if(!filtered.length){const p=document.createElement('p');p.className='empty';p.textContent='没有匹配的频道';$('channels').append(p)}
+ if(!filtered.length){const p=document.createElement('p');p.className='empty';p.textContent='没有匹配的频道';rows.append(p)}
+ $('channels').replaceChildren(rows);
  $('more').hidden=filtered.length<=limit;
  $('bulk').hidden=!query||!filtered.length;
  updateBatchBar();
 }
 async function load(fill=false){if(channelsLoaded){[state,list]=await Promise.all([api('state'),api('channels')])}else state=await api('state');renderState(fill);renderChannels()}
 async function loadChannels(){$('channels').replaceChildren();const p=document.createElement('p');p.className='empty';p.textContent='正在读取电视上的频道…';$('channels').append(p);list=await api('channels');channelsLoaded=true}
-async function action(fn){if(busy)return;const scrollY=window.scrollY;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){notice(e.message,true)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);renderState();renderChannels();if($('lineDialog').open)renderLineEditor();window.scrollTo(0,scrollY)}}
+function channelActionKey(button){return button.dataset.action||button.getAttribute('aria-label')||button.textContent}
+async function action(fn){
+ if(busy)return;
+ const focused=document.activeElement,channel=focused.closest('#channels .channel')?.dataset.key;
+ const actionKey=channel&&focused.matches('button')?channelActionKey(focused):null;
+ const oldIndex=actionKey?Array.from($('channels').children).indexOf(focused.closest('.channel')):-1;
+ busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{await fn()}catch(e){notice(e.message,true)}finally{
+  const scrollY=window.scrollY;
+  busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);renderState();renderChannels();
+  if($('lineDialog').open)renderLineEditor();
+  if(actionKey&&document.activeElement===document.body&&!document.querySelector('dialog[open]')){
+   const rows=Array.from($('channels').querySelectorAll('.channel'));
+   const row=rows.find(item=>item.dataset.key===channel);
+   const button=row&&Array.from(row.querySelectorAll('button:enabled')).find(item=>channelActionKey(item)===actionKey);
+   const target=button||row||rows[Math.min(oldIndex,rows.length-1)]||$('search');
+   if(target.classList.contains('channel'))target.tabIndex=-1;
+   target.focus({preventScroll:true});
+  }
+  window.scrollTo(0,scrollY);
+ }
+}
 $('closeLines').onclick=()=>{if(!busy)$('lineDialog').close()};$('lineDialog').oncancel=e=>{if(busy)e.preventDefault()};
 let restorePreview=null;
 $('saveUsage').onclick=()=>action(async()=>{state=await api('preferences',{simpleMode:$('simpleMode').checked,historyRetentionDays:Number($('historyRetentionDays').value)});renderState(true);notice('观看设置已保存')});
