@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T03:54:50.191437+00:00",
-  "catalogSha256": "1d6ccf76def6adf90660b3dd9f9196627dec44cf7865b78a034a2c13eca560c1",
+  "generatedAt": "2026-12-07T06:13:19.052147+00:00",
+  "catalogSha256": "48d84f9928aa80577141532c0863aff9705ec17357a4143e8191e36620e6ccf5",
   "routes": {
     "55b7410aaed2ea97b5d5baf7664d21e3b377d3522a20d991f79739b6e8e308bc": {
       "number": 1,
@@ -1085,11 +1085,6 @@
     },
     "ebe599e21f9d4551683431c1b7eb79bac7dcc24680752cbc031953077eea81ca": {
       "number": 9,
-      "active": true,
-      "month": "2026-12"
-    },
-    "61d1785a9cc99433cc4fa35d6b62548956f5fefbeb8ce3f7c972f376a2bae041": {
-      "number": 10,
       "active": true,
       "month": "2026-12"
     },
@@ -2420,11 +2415,6 @@
     },
     "a3c1a87b4ebbde33aa2a13ab7caf3a88b76416c2cb5be6cd218f538cb9a01cd8": {
       "number": 1,
-      "active": true,
-      "month": "2026-12"
-    },
-    "cc4ee3a4ae30e4b2a54c4007a5638593522183bc4b6ba5b9fc6c8881ba0c3a11": {
-      "number": 4,
       "active": true,
       "month": "2026-12"
     },
