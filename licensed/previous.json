@@ -1,20 +1,20 @@
 {
-  "version": "5f56fdd180fef1d2",
-  "updatedAt": "2026-12-11T01:54:51.745910+00:00",
-  "playlistUrl": "versions/5f56fdd180fef1d203550ca99f4737fcecb9540e5bcf132d5a094372e96546a2.json",
-  "sha256": "5f56fdd180fef1d203550ca99f4737fcecb9540e5bcf132d5a094372e96546a2",
-  "channelCount": 235,
+  "version": "abf162c99e6e4609",
+  "updatedAt": "2026-12-11T03:54:07.259689+00:00",
+  "playlistUrl": "versions/abf162c99e6e4609895fdca5d37932464216f99fd90a85361018ee87e04b4f6b.json",
+  "sha256": "abf162c99e6e4609895fdca5d37932464216f99fd90a85361018ee87e04b4f6b",
+  "channelCount": 233,
   "probe": "Managed membership controls visibility; playback success is measured on the TV",
   "schemaVersion": 1,
   "catalogKind": "cloud-candidates",
   "mediaValidated": false,
   "validationNode": "tv-playback",
   "managedCatalog": true,
-  "listedChannelCount": 235,
+  "listedChannelCount": 233,
   "candidateChannelCount": 0,
   "encryption": "aes-256-gcm-epoch-v1",
   "epoch": "202612",
   "routeExclusionsDigest": "d6e4a4fa8aea81bb924013c0aea16dff86b894cc198ff595ee25969900c2294f",
-  "signedManifest": "eyJ2ZXJzaW9uIjoiNWY1NmZkZDE4MGZlZjFkMiIsInVwZGF0ZWRBdCI6IjIwMjYtMTItMTFUMDE6NTQ6NTEuNzQ1OTEwKzAwOjAwIiwicGxheWxpc3RVcmwiOiJ2ZXJzaW9ucy81ZjU2ZmRkMTgwZmVmMWQyMDM1NTBjYTk5ZjQ3MzdmY2VjYjk1NDBlNWJjZjEzMmQ1YTA5NDM3MmU5NjU0NmEyLmpzb24iLCJzaGEyNTYiOiI1ZjU2ZmRkMTgwZmVmMWQyMDM1NTBjYTk5ZjQ3MzdmY2VjYjk1NDBlNWJjZjEzMmQ1YTA5NDM3MmU5NjU0NmEyIiwiY2hhbm5lbENvdW50IjoyMzUsInByb2JlIjoiTWFuYWdlZCBtZW1iZXJzaGlwIGNvbnRyb2xzIHZpc2liaWxpdHk7IHBsYXliYWNrIHN1Y2Nlc3MgaXMgbWVhc3VyZWQgb24gdGhlIFRWIiwic2NoZW1hVmVyc2lvbiI6MSwiY2F0YWxvZ0tpbmQiOiJjbG91ZC1jYW5kaWRhdGVzIiwibWVkaWFWYWxpZGF0ZWQiOmZhbHNlLCJ2YWxpZGF0aW9uTm9kZSI6InR2LXBsYXliYWNrIiwibWFuYWdlZENhdGFsb2ciOnRydWUsImxpc3RlZENoYW5uZWxDb3VudCI6MjM1LCJjYW5kaWRhdGVDaGFubmVsQ291bnQiOjAsImVuY3J5cHRpb24iOiJhZXMtMjU2LWdjbS1lcG9jaC12MSIsImVwb2NoIjoiMjAyNjEyIiwicm91dGVFeGNsdXNpb25zRGlnZXN0IjoiZDZlNGE0ZmE4YWVhODFiYjkyNDAxM2MwYWVhMTZkZmY4NmI4OTRjYzE5OGZmNTk1ZWUyNTk2OTkwMGMyMjk0ZiJ9",
-  "manifestSig": "MEUCIQC1Kvolis2U0ik8Alpk1RSoyYuC4vSr0R1bYFYlife9JwIgazTmBx7mrB9Vb/8a5jKqZ2wpfwoo45uPjGYBrbi2LEc="
+  "signedManifest": "eyJ2ZXJzaW9uIjoiYWJmMTYyYzk5ZTZlNDYwOSIsInVwZGF0ZWRBdCI6IjIwMjYtMTItMTFUMDM6NTQ6MDcuMjU5Njg5KzAwOjAwIiwicGxheWxpc3RVcmwiOiJ2ZXJzaW9ucy9hYmYxNjJjOTllNmU0NjA5ODk1ZmRjYTVkMzc5MzI0NjQyMTZmOTlmZDkwYTg1MzYxMDE4ZWU4N2UwNGI0ZjZiLmpzb24iLCJzaGEyNTYiOiJhYmYxNjJjOTllNmU0NjA5ODk1ZmRjYTVkMzc5MzI0NjQyMTZmOTlmZDkwYTg1MzYxMDE4ZWU4N2UwNGI0ZjZiIiwiY2hhbm5lbENvdW50IjoyMzMsInByb2JlIjoiTWFuYWdlZCBtZW1iZXJzaGlwIGNvbnRyb2xzIHZpc2liaWxpdHk7IHBsYXliYWNrIHN1Y2Nlc3MgaXMgbWVhc3VyZWQgb24gdGhlIFRWIiwic2NoZW1hVmVyc2lvbiI6MSwiY2F0YWxvZ0tpbmQiOiJjbG91ZC1jYW5kaWRhdGVzIiwibWVkaWFWYWxpZGF0ZWQiOmZhbHNlLCJ2YWxpZGF0aW9uTm9kZSI6InR2LXBsYXliYWNrIiwibWFuYWdlZENhdGFsb2ciOnRydWUsImxpc3RlZENoYW5uZWxDb3VudCI6MjMzLCJjYW5kaWRhdGVDaGFubmVsQ291bnQiOjAsImVuY3J5cHRpb24iOiJhZXMtMjU2LWdjbS1lcG9jaC12MSIsImVwb2NoIjoiMjAyNjEyIiwicm91dGVFeGNsdXNpb25zRGlnZXN0IjoiZDZlNGE0ZmE4YWVhODFiYjkyNDAxM2MwYWVhMTZkZmY4NmI4OTRjYzE5OGZmNTk1ZWUyNTk2OTkwMGMyMjk0ZiJ9",
+  "manifestSig": "MEUCIQDAjG8NPyDavMSrlZ3PhzhNRUZ2C9THKcDMbwl6TwZkKwIgC6bvypNagv4w5myHhPFq7TvVYOsFXM/Zim30GEwoGCM="
 }
