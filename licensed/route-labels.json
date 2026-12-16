@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T10:02:17.720680+00:00",
-  "catalogSha256": "da8018f078df2757590e0607a1aa493c2c52716682eaae9935c89a8480acdc14",
+  "generatedAt": "2026-12-16T20:02:58.575981+00:00",
+  "catalogSha256": "b6c3b1077786eef70a59922ebf8b9d53db29d6a37f8dc1f8d9c0a629a99308d4",
   "routes": {
     "55b7410aaed2ea97b5d5baf7664d21e3b377d3522a20d991f79739b6e8e308bc": {
       "number": 1,
@@ -320,6 +320,11 @@
     },
     "d429cb83308f7f8f687aa922b10fb7a8897339e5a4ad85707fb81da54fe18246": {
       "number": 6,
+      "active": true,
+      "month": "2026-12"
+    },
+    "c048747d61e6fdab29b3cf292fc206e1a9538923f806a5b3fd267e8a43fbce0a": {
+      "number": 7,
       "active": true,
       "month": "2026-12"
     },
