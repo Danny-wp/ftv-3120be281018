@@ -39,6 +39,20 @@
 </section>
 <section class="panel" id="licensePanel" hidden><h2><span class="panel-number">00</span>设备授权</h2><p id="licenseStatus" class="statusline">—</p><div class="field" id="licenseCodeField"><label for="licenseCode">激活码<small>一个激活码只能绑定一台电视。由手机联网完成激活，电视不需要翻墙。</small></label><input id="licenseCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-23456" maxlength="11"></div><div class="row"><button id="licenseActivate" class="primary">激活这台电视</button><button id="licenseRenew" class="small">刷新授权</button></div><p class="quiet" id="licenseDevice"></p><p class="quiet">请勿在中国大陆地区使用</p></section>
 <section class="panel" id="usagePanel"><h2>观看与配置</h2><label class="checkrow"><input id="simpleMode" type="checkbox">简洁模式（收起高级设置）</label><label for="historyRetentionDays">观看记录保留时间</label><select id="historyRetentionDays"><option value="7">7 天</option><option value="30">30 天</option><option value="90">90 天</option><option value="0">全部（最多 200 条）</option></select><button id="saveUsage" class="small">保存</button><div class="divider"></div><div class="row"><button id="exportConfig" class="small">备份配置</button><label for="restoreConfig">选择配置备份<input id="restoreConfig" type="file" accept=".json,application/json"></label><button id="previewConfig" class="small">预览恢复</button></div><p class="quiet">备份收藏、排序、手动隐藏和个人订阅，台号按主列表顺序自动生成；账号、代理密码与设备授权需在新电视重新配置。备份可能包含个人订阅地址，请妥善保管。恢复前会显示差异，当前视频源保持选中。</p></section>
+<details class="panel" id="apkPushPanel" hidden>
+<summary>推送 APK 到电视</summary>
+<form id="apkPushForm">
+<label for="apkPushFile">选择 APK（最大 256 MB）</label>
+<input type="file" id="apkPushFile" accept=".apk,application/vnd.android.package-archive" required>
+<div class="row"><button type="submit" id="apkPushSend" class="primary small">发送到电视</button><button type="button" id="apkPushCancel" class="small" hidden>取消发送</button></div>
+<progress id="apkPushProgress" max="100" aria-label="APK 发送进度" hidden></progress>
+<p id="apkPushStatus" class="statusline" role="status">发送后请在电视上确认安装。</p>
+</form>
+<div class="divider"></div>
+<div class="row"><h2>已接收安装包</h2><button type="button" id="refreshApkList" class="small">刷新列表</button></div>
+<p id="apkListStatus" class="quiet" role="status"></p>
+<ul id="apkList"></ul>
+</details>
 <section class="panel usage-statistics" id="trafficPanel" aria-labelledby="trafficTitle">
 <div class="usage-head"><div><h2 id="trafficTitle">流量与播放统计</h2><p class="quiet" id="trafficSince">连接电视后读取本机统计</p></div><label class="usage-period" for="trafficPeriod">查看范围<select id="trafficPeriod"><option value="today">今日</option><option value="session">本次运行</option><option value="month">本月</option><option value="total">启用以来</option></select></label></div>
 <div id="trafficContent" hidden><dl class="usage-grid">
@@ -117,6 +131,8 @@ function renderCatalogDetails(){
  const waiting=state.backgroundReviewWaitReasons||[];
  if(waiting.length&&$('reviewHint').textContent)$('reviewHint').textContent+='。当前等待：'+waiting.join('、');
  $('advancedSettings').hidden=Boolean(state.simpleMode);
+ $('apkPushPanel').hidden=Boolean(relayKey)||!token||licenseBlocked();
+ if($('apkPushPanel').open)refreshApkList();
  if(state.simpleMode)$('batchToggle').hidden=true;else $('batchToggle').hidden=false;
 }
 function renderState(fill=false){if(!state)return;if(state.license){license=state.license;renderLicense()}$('connection').textContent=relay?'已远程连接电视':'已连接电视';$('connection').classList.add('online');$('playing').textContent=state.playing+(state.playingSource?' · '+state.playingSource:'');$('count').textContent=state.channelCount+' 个频道';$('version').textContent='家看电视 / '+state.version;$('sync').textContent=state.error||(state.catalogKind==='cloud-candidates'?'云端清单 · 精选频道直接展示，其他候选验证后展示':state.catalogOrigin==='bundled'?'内置维护清单 · 自动更新需添加订阅':state.catalogOrigin==='manual'?'自定义清单 · 自动更新已暂停':state.lastUpdate?'最近更新 '+new Date(state.lastUpdate).toLocaleString('zh-CN'):'正在使用内置频道，可添加自己的订阅');$('sync').classList.toggle('error',Boolean(state.error));$('rollback').disabled=busy||!state.canRollback;$('useCloudSource').hidden=!state.hasCloudSource;$('showCandidates').textContent='待验证频道 ('+list.filter(c=>c.verificationRequired).length+')';$('appUpdateStatus').textContent=state.appUpdateUrl?(state.appUpdateStatus||'尚未检查'):'尚未配置更新地址，暂不检查新版本';$('checkAppUpdate').disabled=busy||!state.appUpdateUrl;$('reviewHint').hidden=!(state.pendingReviews||state.unverifiedChannels);$('reviewHint').textContent=(state.unverifiedChannels||0)+' 个候选尚未验证、'+(state.pendingReviews||0)+' 个频道验证失败，已隐藏；点击“待验证频道”可申请后台验证，不切台，每天最多 '+(state.backgroundReviewLimit||10)+' 个频道，仅在电视息屏空闲时运行。';if(fill){$('simpleMode').checked=Boolean(state.simpleMode);$('historyRetentionDays').value=String(state.historyRetentionDays??30);$('source').value=state.channelUri||'';$('source').placeholder=(state.sources||[]).some(x=>x.active&&x.managed)?'当前使用维护清单；可填写自己的订阅':'https://…';$('autoUpdate').checked=state.autoUpdate;$('subtitlesEnabled').checked=state.subtitlesEnabled;$('fallbacks').value=state.fallbackUrls.join('\n');if(!proxyEdited)resetProxyEditor();$('proxyEnabled').checked=state.proxyEnabled!==false;$('networkEnvironment').value=state.networkEnvironment||'mainland';syncProxyInputs();$('appUpdateUrl').value=state.appUpdateUrl||'';$('autoAppUpdate').checked=state.autoAppUpdate!==false}$('kernelStatus').hidden=!state.proxyIsNode;$('kernelStatus').textContent=state.kernelStatus||'';$('kernelStatus').classList.toggle('error',state.proxyIsNode&&!state.kernelRunning);renderFengshows();renderYouTubeAccount();renderIyfAccount();renderSources();renderNetworkEnvironment();renderEgress();renderProxyStatus();renderCatalogDetails();renderTraffic();renderMediaSearch(fill)}
@@ -405,6 +421,115 @@ $('savePrefs').onclick=()=>action(async()=>{
 $('rollback').onclick=()=>action(async()=>{state=await api('rollback',{});await load(true);notice('已恢复上一版本，并暂停自动更新')});
 $('import').onclick=()=>action(async()=>{if(!$('playlist').value.trim())throw Error('请先选择文件或粘贴频道清单');state=await api('import-text',$('playlist').value,true);await load(true);notice('频道已导入')});
 $('file').onchange=()=>action(async()=>{const file=$('file').files[0];if(!file)return;if(file.size>4*1024*1024)throw Error('文件不能超过 4 MB');$('playlist').value=await file.text();notice('文件已读取，点击“导入频道”保存')});
+let apkPushRequest=null;
+let apkListVersion=0,apkListSnapshot='';
+async function refreshApkList(){
+ const panel=$('apkPushPanel');
+ if(panel.hidden||!panel.open)return;
+ const version=++apkListVersion;
+ const status=$('apkListStatus'),list=$('apkList');
+ try{
+  const {packages}=await api('apk-push');
+  if(version!==apkListVersion)return;
+  status.textContent=packages.length?'':'暂无安装包';
+  const snapshot=JSON.stringify(packages);
+  if(snapshot===apkListSnapshot)return;
+  apkListSnapshot=snapshot;
+  list.replaceChildren(...packages.map(pkg=>{
+   const row=document.createElement('li');
+   const name=document.createElement('div');
+   name.textContent=pkg.packageName;
+   name.style.overflowWrap='anywhere';
+   const info=document.createElement('div');
+   info.className='quiet';
+   const size=pkg.size>=1024*1024?(pkg.size/(1024*1024)).toFixed(1)+' MB':Math.ceil(pkg.size/1024)+' KB';
+   const stateText={pending:'等待电视确认',installing:'电视正在安装或授权',stored:'已接收'};
+   info.textContent=size+' · '+stateText[pkg.status];
+   const remove=document.createElement('button');
+   remove.textContent='删除';
+   remove.type='button';
+   remove.className='small';
+   remove.disabled=pkg.status==='installing';
+   remove.setAttribute('aria-label','删除 '+pkg.packageName+' 的安装包');
+   remove.onclick=async()=>{
+    if(!window.confirm('删除 '+pkg.packageName+' 的安装包？'))return;
+    remove.disabled=true;
+    try{
+     const response=await fetch('/api/apk-push?id='+encodeURIComponent(pkg.id),{
+      method:'DELETE',headers:{'X-Family-Token':token}
+     });
+     const result=await response.json();
+     if(!response.ok)throw Error(result.error||'安装包删除失败');
+     notice(result.message);
+    }catch(error){notice(error.message,true)}
+    finally{
+     await refreshApkList();
+     remove.disabled=false;
+    }
+   };
+   row.append(name,info,remove);
+   return row;
+  }));
+ }catch(error){
+  if(version===apkListVersion)status.textContent=error.message;
+ }
+}
+$('apkPushPanel').ontoggle=refreshApkList;
+$('refreshApkList').onclick=refreshApkList;
+const apkPushStatus=(text,error=false)=>{
+ const status=$('apkPushStatus');
+ status.textContent=text;
+ status.classList.toggle('error',error);
+};
+$('apkPushForm').onsubmit=event=>{
+ event.preventDefault();
+ if(apkPushRequest||relayKey||!token||licenseBlocked())return;
+ const input=$('apkPushFile'),file=input.files[0];
+ if(!file||!file.size||!file.name.toLowerCase().endsWith('.apk')){
+  apkPushStatus('请选择有效的 APK 安装包',true);
+  return;
+ }
+ if(file.size>256*1024*1024){
+  apkPushStatus('安装包不能超过 256 MB',true);
+  return;
+ }
+ const progress=$('apkPushProgress'),send=$('apkPushSend'),cancel=$('apkPushCancel');
+ const request=new XMLHttpRequest();
+ apkPushRequest=request;
+ input.disabled=send.disabled=true;
+ progress.hidden=cancel.hidden=false;
+ progress.value=0;
+ apkPushStatus('正在发送到电视…');
+ function finish(text,error=false){
+  apkPushRequest=null;
+  input.disabled=send.disabled=false;
+  progress.hidden=cancel.hidden=true;
+  apkPushStatus(text,error);
+ }
+ request.upload.onprogress=event=>{
+  if(event.lengthComputable)progress.value=Math.round(event.loaded/event.total*100);
+ };
+ request.upload.onload=()=>{
+  cancel.hidden=true;
+  apkPushStatus('电视正在检查安装包…');
+ };
+ request.onload=()=>{
+  const result=request.response;
+  if(request.status===202){
+   input.value='';
+   finish(result?.message||'已发送，请在电视上确认安装');
+   refreshApkList();
+  }else finish(result?.error||'发送失败，请检查电视连接后重试',true);
+ };
+ request.onerror=()=>finish('连接中断，请重新连接电视后重试',true);
+ request.onabort=()=>finish('已停止发送');
+ request.open('POST','/api/apk-push');
+ request.responseType='json';
+ request.setRequestHeader('X-Family-Token',token);
+ request.setRequestHeader('Content-Type','application/vnd.android.package-archive');
+ request.send(file);
+};
+$('apkPushCancel').onclick=()=>apkPushRequest?.abort();
 async function bulkHidden(hidden){const keys=filteredChannels().filter(c=>hidden?!c.hidden:(c.manualHidden??(c.hidden&&!c.verificationRequired))).map(c=>c.key);if(!keys.length)throw Error(hidden?'搜索结果均已隐藏':'没有可恢复的手动隐藏频道；待验证频道请申请后台复验');list=await api('channels-hidden',{keys,hidden});await load(false);notice((hidden?'已隐藏 ':'已恢复手动隐藏设置 ')+keys.length+' 个频道')}
 $('hideMatches').onclick=()=>action(()=>bulkHidden(true));$('showMatches').onclick=()=>action(()=>bulkHidden(false));
 $('showCandidates').onclick=()=>{candidatesOnly=!candidatesOnly;$('showCandidates').setAttribute('aria-pressed',String(candidatesOnly));limit=100;renderChannels()};
